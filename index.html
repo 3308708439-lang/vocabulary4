@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>ตรวจท่องศัพท์ CN / EN</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --text: #172033;
+    --muted: #667085;
+    --line: #d9e1ec;
+    --cn: #d93838;
+    --en: #2563eb;
+    --done: #16a34a;
+    --softdone: #eaf8ef;
+    --shadow: 0 3px 12px rgba(15,23,42,.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: var(--text);
+    background: var(--bg);
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(246,248,251,.96);
+    backdrop-filter: blur(8px);
+    padding: 10px 12px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 22px;
+    line-height: 1.25;
+    text-align: center;
+  }
+  .topbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .box {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 7px 9px;
+    box-shadow: var(--shadow);
+    font-size: 14px;
+  }
+  label { font-weight: 700; }
+  input[type="number"], input[type="date"] {
+    width: 76px;
+    font-size: 16px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    text-align: center;
+    background: white;
+  }
+  input[type="date"] { width: 142px; }
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 9px 12px;
+    font-size: 15px;
+    font-weight: 800;
+    background: #1f2937;
+    color: white;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  button.light {
+    background: white;
+    color: #1f2937;
+    border: 1px solid var(--line);
+  }
+  button.danger { background: #b42318; }
+  main { padding: 10px; }
+  .summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .summary .box {
+    text-align: center;
+    font-weight: 800;
+  }
+  .summary small {
+    display: block;
+    color: var(--muted);
+    font-weight: 700;
+    margin-bottom: 2px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(11, minmax(86px, 1fr));
+    gap: 8px;
+  }
+  .student {
+    background: var(--card);
+    border: 2px solid transparent;
+    border-radius: 14px;
+    padding: 8px 6px;
+    min-height: 126px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .student.allDone {
+    border-color: var(--done);
+    background: var(--softdone);
+  }
+  .name {
+    font-size: 20px;
+    font-weight: 900;
+    text-align: center;
+    line-height: 1.15;
+    min-height: 54px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .miniCount {
+    margin-top: 4px;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    color: #475467;
+    line-height: 1.25;
+  }
+  .miniCount b.cn { color: var(--cn); }
+  .miniCount b.en { color: var(--en); }
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 5px;
+    margin-top: 6px;
+  }
+  .tick {
+    padding: 10px 0;
+    border-radius: 11px;
+    font-size: 18px;
+    font-weight: 1000;
+    border: 2px solid var(--line);
+    background: white;
+    color: #111827;
+  }
+  .tick.cn.active {
+    background: var(--cn);
+    border-color: var(--cn);
+    color: white;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .tick.en.active {
+    background: var(--en);
+    border-color: var(--en);
+    color: white;
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,.35);
+  }
+  .hint {
+    color: var(--muted);
+    text-align: center;
+    font-size: 12px;
+    margin-top: 6px;
+  }
+  .tableWrap {
+    margin-top: 14px;
+    background: var(--card);
+    border-radius: 14px;
+    border: 1px solid var(--line);
+    overflow: auto;
+    box-shadow: var(--shadow);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 15px;
+    min-width: 740px;
+  }
+  th, td {
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--line);
+    text-align: center;
+    white-space: nowrap;
+  }
+  th {
+    background: #eef2f7;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  td:nth-child(2), th:nth-child(2) { text-align: left; }
+  .smallnote {
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    margin: 8px 0;
+  }
+  @media (max-width: 1100px) {
+    .grid { grid-template-columns: repeat(6, minmax(92px, 1fr)); }
+    .summary { grid-template-columns: repeat(2, minmax(120px, 1fr)); }
+  }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: repeat(3, minmax(98px, 1fr)); }
+    .name { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>ตรวจท่องศัพท์ CN / EN</h1>
+  <div class="topbar">
+    <div class="box"><label>วันที่ </label><input type="date" id="dateInput"></div>
+    <div class="box"><label>CN/ครั้ง </label><input type="number" id="cnPer" min="1" value="5"></div>
+    <div class="box"><label>EN/ครั้ง </label><input type="number" id="enPer" min="1" value="5"></div>
+    <div class="box"><label>เป้า CN </label><input type="number" id="cnGoal" min="1" value="335"></div>
+    <div class="box"><label>เป้า EN </label><input type="number" id="enGoal" min="1" value="500"></div>
+    <button onclick="downloadCSV()">ดาวน์โหลด</button>
+    <button class="light" onclick="downloadBackup()">สำรองข้อมูล</button>
+    <button class="light" onclick="document.getElementById('fileRestore').click()">นำเข้า</button>
+    <input id="fileRestore" type="file" accept=".json" style="display:none" onchange="restoreBackup(event)">
+    <button class="danger" onclick="clearToday()">ล้างวันนี้</button>
+  </div>
+  <div class="hint">กด CN หรือ EN = ท่องแล้ว / ปุ่มสี = ท่องแล้ววันนี้</div>
+</header>
+
+<main>
+  <section class="summary">
+    <div class="box"><small>นักเรียน</small><span id="studentTotal">43</span> คน</div>
+    <div class="box"><small>วันนี้ CN</small><span id="todayCn">0</span> คน</div>
+    <div class="box"><small>วันนี้ EN</small><span id="todayEn">0</span> คน</div>
+    <div class="box"><small>วันเรียน</small><span id="schoolDays">0</span> วัน</div>
+  </section>
+
+  <section class="grid" id="studentGrid"></section>
+
+  <div class="tableWrap">
+    <table id="summaryTable">
+      <thead>
+        <tr>
+          <th>เลขที่</th><th>ชื่อ</th><th>CN ท่องแล้ว</th><th>CN เหลือ</th><th>EN ท่องแล้ว</th><th>EN เหลือ</th><th>รวม</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+  <div class="smallnote">ข้อมูลบันทึกอัตโนมัติในเครื่องนี้</div>
+</main>
+
+<script>
+const students = ["กรรวี ส", "สุรพัส", "โชติกา", "ณฐ", "ปุณณดา", "ไปรยา", "ภวินท์", "ภัคพล", "ณัฐธยาน์", "เมฆา", "อธิชนม์", "กัณฐัศว์", "ฉัตรชย", "ณัฐณิชา", "มัณฑิตา", "กรณ์กัลย์", "ริญญาภัทร", "ธรรศญา", "ธนิศรา", "คณิศร", "ภานุกร", "ธนพนธ์", "ปฤณ", "นวพร", "ภคพงศ์", "ภูมิภากร", "ภาคิน", "สถลัชนนท์", "ธนกฤต", "จรรย์อมล", "เจตะสา", "กานต์ชนิต", "พงศกร", "รัศมิ์รุจา", "พิชญดา", "ณฐรี", "ชมพูเนกท์", "ชานิกา", "ใบบัว", "กุณฑิกา", "กรรวี อ.", "ธัญญรัตต์", "ฮี ฮัน"];
+const STORAGE_KEY = "vocabCheck_CN_EN_simple_v3";
+const OLD_KEYS = ["vocabCheck_CN_EN_simple_v2", "vocabCheck_CN_EN_simple_v1"];
+const START = "2026-05-27";
+const END = "2026-09-18";
+const holidays = [
+  "2026-06-01",
+  "2026-06-03",
+  "2026-07-28",
+  "2026-08-12"
+];
+
+let state = loadState();
+
+function loadState() {
+  try {
+    let data = localStorage.getItem(STORAGE_KEY);
+    if (!data) {
+      for (const k of OLD_KEYS) {
+        data = localStorage.getItem(k);
+        if (data) break;
+      }
+    }
+    return JSON.parse(data) || { records: {}, settings: { cnPer:5, enPer:5, cnGoal:335, enGoal:500 } };
+  } catch(e) {
+    return { records: {}, settings: { cnPer:5, enPer:5, cnGoal:335, enGoal:500 } };
+  }
+}
+function saveState() {
+  state.settings = {
+    cnPer: Number(document.getElementById("cnPer").value) || 5,
+    enPer: Number(document.getElementById("enPer").value) || 5,
+    cnGoal: Number(document.getElementById("cnGoal").value) || 335,
+    enGoal: Number(document.getElementById("enGoal").value) || 500
+  };
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+function todayStr() {
+  const d = new Date();
+  const local = new Date(d.getTime() - d.getTimezoneOffset()*60000);
+  return local.toISOString().slice(0,10);
+}
+function init() {
+  document.getElementById("dateInput").value = clampDate(todayStr());
+  const s = state.settings || {};
+  document.getElementById("cnPer").value = s.cnPer || 5;
+  document.getElementById("enPer").value = s.enPer || 5;
+  document.getElementById("cnGoal").value = s.cnGoal || 335;
+  document.getElementById("enGoal").value = s.enGoal || 500;
+  ["dateInput","cnPer","enPer","cnGoal","enGoal"].forEach(id => {
+    document.getElementById(id).addEventListener("change", () => { saveState(); render(); });
+    document.getElementById(id).addEventListener("input", () => { saveState(); render(); });
+  });
+  document.getElementById("schoolDays").textContent = countSchoolDays(START, END);
+  render();
+}
+function clampDate(date) {
+  if (date < START) return START;
+  if (date > END) return END;
+  return date;
+}
+function selectedDate() {
+  return document.getElementById("dateInput").value || START;
+}
+function recFor(date, idx) {
+  state.records[date] ||= {};
+  state.records[date][idx] ||= { cn:false, en:false };
+  return state.records[date][idx];
+}
+function totals(idx) {
+  const cnPer = Number(document.getElementById("cnPer").value) || 5;
+  const enPer = Number(document.getElementById("enPer").value) || 5;
+  let cnTimes = 0, enTimes = 0;
+  Object.keys(state.records || {}).forEach(date => {
+    const r = state.records[date]?.[idx];
+    if (r?.cn) cnTimes++;
+    if (r?.en) enTimes++;
+  });
+  return { cn: cnTimes * cnPer, en: enTimes * enPer };
+}
+function render() {
+  saveState();
+  const date = selectedDate();
+  const grid = document.getElementById("studentGrid");
+  const cnGoal = Number(document.getElementById("cnGoal").value) || 335;
+  const enGoal = Number(document.getElementById("enGoal").value) || 500;
+  grid.innerHTML = "";
+  let todayCn = 0, todayEn = 0;
+
+  students.forEach((name, i) => {
+    const r = recFor(date, i);
+    if (r.cn) todayCn++;
+    if (r.en) todayEn++;
+    const t = totals(i);
+
+    const card = document.createElement("div");
+    card.className = "student" + (r.cn && r.en ? " allDone" : "");
+    card.innerHTML = `
+      <div class="name">${i+1}. ${escapeHtml(name)}</div>
+      <div class="actions">
+        <button class="tick cn ${r.cn ? "active" : ""}" onclick="toggle(${i}, 'cn')">CN</button>
+        <button class="tick en ${r.en ? "active" : ""}" onclick="toggle(${i}, 'en')">EN</button>
+      </div>
+      <div class="miniCount">
+        <b class="cn">CN</b> ${t.cn}/${cnGoal} &nbsp; <b class="en">EN</b> ${t.en}/${enGoal}
+      </div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById("todayCn").textContent = todayCn;
+  document.getElementById("todayEn").textContent = todayEn;
+  document.getElementById("studentTotal").textContent = students.length;
+  renderTable();
+}
+function renderTable() {
+  const tbody = document.querySelector("#summaryTable tbody");
+  const cnGoal = Number(document.getElementById("cnGoal").value) || 335;
+  const enGoal = Number(document.getElementById("enGoal").value) || 500;
+  tbody.innerHTML = "";
+  students.forEach((name, i) => {
+    const t = totals(i);
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${escapeHtml(name)}</td>
+      <td>${t.cn}</td>
+      <td>${Math.max(cnGoal - t.cn, 0)}</td>
+      <td>${t.en}</td>
+      <td>${Math.max(enGoal - t.en, 0)}</td>
+      <td>${t.cn + t.en}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+function toggle(idx, lang) {
+  const date = selectedDate();
+  const r = recFor(date, idx);
+  r[lang] = !r[lang];
+  saveState();
+  render();
+}
+function clearToday() {
+  const date = selectedDate();
+  if (confirm("ต้องการล้างข้อมูลวันที่เลือกใช่ไหม?")) {
+    delete state.records[date];
+    saveState();
+    render();
+  }
+}
+function countSchoolDays(start, end) {
+  let count = 0;
+  let d = new Date(start + "T00:00:00");
+  const last = new Date(end + "T00:00:00");
+  while (d <= last) {
+    const day = d.getDay();
+    const ds = d.toISOString().slice(0,10);
+    if (day !== 0 && day !== 6 && !holidays.includes(ds)) count++;
+    d.setDate(d.getDate()+1);
+  }
+  return count;
+}
+function downloadCSV() {
+  const cnGoal = Number(document.getElementById("cnGoal").value) || 335;
+  const enGoal = Number(document.getElementById("enGoal").value) || 500;
+  let rows = [["เลขที่","ชื่อ","CN ท่องแล้ว","CN เหลือ","EN ท่องแล้ว","EN เหลือ","รวม"]];
+  students.forEach((name, i) => {
+    const t = totals(i);
+    rows.push([i+1, name, t.cn, Math.max(cnGoal-t.cn,0), t.en, Math.max(enGoal-t.en,0), t.cn+t.en]);
+  });
+  const csv = "\ufeff" + rows.map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(",")).join("\n");
+  const blob = new Blob([csv], {type:"text/csv;charset=utf-8;"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "สรุปตรวจท่องศัพท์_CN_EN.csv";
+  a.click();
+}
+function downloadBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:"application/json"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "backup_vocab_CN_EN.json";
+  a.click();
+}
+function restoreBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    try {
+      state = JSON.parse(e.target.result);
+      saveState();
+      render();
+      alert("นำเข้าข้อมูลเรียบร้อย");
+    } catch(err) {
+      alert("ไฟล์ไม่ถูกต้อง");
+    }
+  };
+  reader.readAsText(file);
+}
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+}
+init();
+</script>
+</body>
+</html>
